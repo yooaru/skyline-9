@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>SKYLINE 9 — Cloud9 Booth Reflex Arena</title>
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">9</span>
+          <div>
+            <div class="brand-title">SKYLINE 9</div>
+            <div class="brand-sub">EVENT BOOTH REFLEX ARENA</div>
+          </div>
+        </div>
+
+        <div class="hud-strip" id="hud-strip">
+          <div class="hud-pill">
+            <span class="hud-label">TIME</span>
+            <span class="hud-val" id="hud-time">45.0s</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-val accent" id="hud-score">0</span>
+          </div>
+          <div class="hud-pill">
+            <span class="hud-label">COMBO</span>
+            <span class="hud-val" id="hud-combo">x1</span>
+          </div>
+          <div class="hud-pill hide-sm">
+            <span class="hud-label">ACC / RT</span>
+            <span class="hud-val" id="hud-telemetry">0% · 0ms</span>
+          </div>
+          <div class="phase-badge" id="hud-phase">CALIBRATION</div>
+        </div>
+
+        <div class="top-actions">
+          <button class="btn-ghost" id="btn-booth-mode" type="button" title="Toggle Booth Kiosk Mode">
+            BOOTH MODE
+          </button>
+          <button class="btn-ghost" id="btn-mute" type="button" title="Toggle Sound">
+            SFX: ON
+          </button>
+        </div>
+      </header>
+
+      <main class="stage-layout">
+        <section class="arena-wrap" id="arena-wrap">
+          <canvas id="arena-canvas"></canvas>
+
+          <!-- START / READY OVERLAY -->
+          <div class="overlay" id="overlay-ready">
+            <div class="panel start-panel">
+              <div class="eyebrow">45-SECOND ESPORTS REFLEX CHALLENGE</div>
+              <h1>SKYLINE <span class="accent">9</span></h1>
+              <p class="lead">
+                Snap every neon target as fast as possible. Stack streaks up to <strong>x8</strong> during
+                <strong>CLUTCH OVERDRIVE</strong> — never hit red decoys.
+              </p>
+
+              <div class="legend-row">
+                <div class="legend-chip"><span class="dot cyan"></span>Pulse +100</div>
+                <div class="legend-chip"><span class="dot white"></span>Micro +220</div>
+                <div class="legend-chip"><span class="dot sky"></span>Moving +180</div>
+                <div class="legend-chip danger"><span class="dot red"></span>Decoy -150</div>
+              </div>
+
+              <div class="form-row">
+                <label class="field">
+                  <span>CALLSIGN (OPTIONAL)</span>
+                  <input id="input-callsign" type="text" maxlength="12" placeholder="AGENT-9" autocomplete="off" />
+                </label>
+                <label class="field">
+                  <span>BOOTH SEED</span>
+                  <input id="input-seed" type="text" maxlength="16" autocomplete="off" />
+                </label>
+              </div>
+
+              <button class="btn-primary" id="btn-start" type="button">
+                START 45s RUN
+              </button>
+              <div class="hint-line">Zero login · Mouse &amp; Touch ready · Deterministic daily seed</div>
+            </div>
+          </div>
+
+          <!-- ATTRACT OVERLAY (BOOTH KIOSK IDLE) -->
+          <div class="overlay hidden" id="overlay-attract">
+            <div class="panel attract-panel">
+              <div class="eyebrow">STEP UP TO THE CLOUD9 BOOTH</div>
+              <h1 class="attract-title">CAN YOU HIT <span class="accent">SKYLINE LEGEND</span>?</h1>
+              <p class="lead">45 seconds. Zero signup. Beat the booth leaderboard right now.</p>
+              <div class="attract-cta">TAP OR CLICK ANYWHERE TO PLAY</div>
+            </div>
+          </div>
+
+          <!-- RESULTS OVERLAY -->
+          <div class="overlay hidden" id="overlay-results">
+            <div class="panel result-panel">
+              <div class="result-head">
+                <div>
+                  <div class="eyebrow" id="res-seed">SEED: C9</div>
+                  <h2 id="res-callsign">AGENT-9</h2>
+                </div>
+                <div class="tier-badge" id="res-tier">PRO</div>
+              </div>
+
+              <div class="result-score-box">
+                <span class="hud-label">FINAL SCORE</span>
+                <div class="result-score" id="res-score">0</div>
+                <div class="result-rank" id="res-rank">BOOTH RANK #1</div>
+              </div>
+
+              <div class="metrics-grid">
+                <div class="metric-card">
+                  <span class="hud-label">AVG REACTION</span>
+                  <strong id="res-rt">0ms</strong>
+                </div>
+                <div class="metric-card">
+                  <span class="hud-label">ACCURACY</span>
+                  <strong id="res-acc">0%</strong>
+                </div>
+                <div class="metric-card">
+                  <span class="hud-label">BEST STREAK</span>
+                  <strong id="res-streak">0x</strong>
+                </div>
+                <div class="metric-card">
+                  <span class="hud-label">HITS / DECOYS</span>
+                  <strong id="res-hits">0 / 0</strong>
+                </div>
+              </div>
+
+              <div class="result-actions">
+                <button class="btn-primary" id="btn-play-again" type="button">PLAY AGAIN</button>
+                <button class="btn-secondary" id="btn-next-player" type="button">NEXT PLAYER</button>
+                <button class="btn-ghost" id="btn-download-card" type="button">DOWNLOAD PNG CARD</button>
+              </div>
+              <div class="hint-line hidden" id="kiosk-reset-note"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SIDEBAR: BOOTH LEADERBOARD & QR CODE -->
+        <aside class="booth-sidebar" id="booth-sidebar">
+          <div class="side-card">
+            <div class="side-card-head">
+              <h3>BOOTH LEADERBOARD</h3>
+              <button class="btn-tiny" id="btn-reset-lb" type="button" title="Reset session scores">RESET</button>
+            </div>
+            <ol class="lb-list" id="lb-list"></ol>
+          </div>
+
+          <div class="side-card qr-card" id="qr-card">
+            <div class="side-card-head">
+              <h3>QUEUE QR CHALLENGE</h3>
+              <span class="seed-pill" id="qr-seed-pill">C9</span>
+            </div>
+            <p class="qr-caption">
+              Scan to play the <strong>exact same target seed</strong> on your phone while in line.
+            </p>
+            <div class="qr-box" id="qr-box"></div>
+            <button class="btn-ghost full-w" id="btn-copy-seed-link" type="button">COPY SEED LINK</button>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
